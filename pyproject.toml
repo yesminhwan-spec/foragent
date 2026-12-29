@@ -1,0 +1,12 @@
+[project]
+name = "foragent"
+version = "0.1.0"
+description = "Claude and Gemini agents debate a topic; a master agent synthesizes the result."
+requires-python = ">=3.11"
+dependencies = ["anthropic", "google-genai"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
