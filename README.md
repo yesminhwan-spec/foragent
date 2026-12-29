@@ -1,13 +1,15 @@
 # foragent
 
-Claude 에이전트와 Gemini 에이전트가 한 주제를 두고 서로의 발언을 보며 토론하고,
-마스터 에이전트가 모든 보고를 받아 최종 결론을 내는 최소 뼈대입니다.
+마스터 에이전트가 목표를 작업으로 나눠 난이도에 맞는 Claude / Gemini 작업자에게 배정하고,
+보고를 모아 최종 결론을 내는 최소 뼈대입니다. 끝나면 모델별 토큰 사용량을 보여 줍니다.
 
 ## 실행
 
 ```bash
 uv sync
-uv run python -m foragent "토론 주제"
+uv run python -m foragent "목표"               # 작업 분배 방식
+uv run python -m foragent --debate "토론 주제"  # 토론 방식
+FORAGENT_MASTER=gemini uv run python -m foragent "목표"  # 마스터를 Gemini로 (기본은 Claude)
 uv run pytest
 ```
 
@@ -18,9 +20,7 @@ uv run pytest
 
 ## 구조
 
-- `foragent/debate.py` — 토론 루프와 마스터 종합 (API와 무관, 테스트 대상)
-- `foragent/agents.py` — Claude / Gemini 어댑터
-- `foragent/__main__.py` — 명령줄 진입점 (토론자 구성은 여기서 바꿉니다)
-
-모델은 `FORAGENT_CLAUDE_MODEL`, `FORAGENT_GEMINI_MODEL` 환경 변수로 바꿀 수 있습니다
-(기본값 `claude-opus-5-6`, `gemini-3.8-flash`).
+- `foragent/orchestrate.py` — 계획 → 배정 → 실행 → 종합 (API와 무관, 테스트 대상)
+- `foragent/debate.py` — 토론 루프 (API와 무관, 테스트 대상)
+- `foragent/agents.py` — Claude / Gemini 어댑터와 토큰 사용량 기록
+- `foragent/__main__.py` — 명령줄 진입점. 작업자 구성표(`_workers`)에서 난이도별 모델을 바꿉니다
